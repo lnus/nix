@@ -5,6 +5,7 @@
       opencode
       opencode-desktop
       claude-code
+      antigravity-cli
     ];
   };
 }
