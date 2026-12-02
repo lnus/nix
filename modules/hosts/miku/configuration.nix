@@ -45,6 +45,8 @@
 
         video
         steam
+        lutris
+        game-jail
         vesktop
         boltLauncher
       ]);
