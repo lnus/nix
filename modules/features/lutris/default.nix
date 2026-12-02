@@ -1,17 +1,18 @@
-{ self, inputs, ... }:
+{ self, ... }:
 {
   perSystem =
-    { system, self', ... }:
-    let
-      pkgs = import inputs.nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-      };
-    in
+    { pkgs, self', ... }:
     {
       packages.lutris = pkgs.lutris.override {
-        extraPkgs = _: [
+        extraPkgs = p: [
           self'.packages.game-jail
+          p.gamescope
+          p.gamemode
+          p.mangohud
+        ];
+        extraLibraries = p: [
+          p.gamemode
+          p.mangohud
         ];
       };
     };
@@ -21,14 +22,6 @@
     {
       environment.systemPackages = [
         self.packages.${pkgs.stdenv.hostPlatform.system}.lutris
-      ];
-      hardware.graphics.enable32Bit = true;
-
-      # Expose nixpkgs GE-Proton where Lutris and umu-launcher look for it
-      # (programs.steam.extraCompatPackages only sets STEAM_EXTRA_COMPAT_TOOLS_PATHS for Steam)
-      systemd.user.tmpfiles.rules = [
-        "d %h/.local/share/Steam/compatibilitytools.d - - - -"
-        "L+ %h/.local/share/Steam/compatibilitytools.d/GE-Proton - - - - ${pkgs.proton-ge-bin.steamcompattool}"
       ];
     };
 }

@@ -1,20 +1,23 @@
-{ self, ... }: {
-  perSystem = { pkgs, ... }: {
-    packages.boltLauncher = pkgs.symlinkJoin {
-      name = "bolt-launcher-wrapped";
-      paths = [ pkgs.bolt-launcher ];
-      buildInputs = [ pkgs.makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/bolt-launcher \
-          --set TZ ":${self.timezone}" \
-          --run 'export XRE_PROFILE_PATH="$HOME/.config/mozilla/firefox/$USER"' \
-          --set _JAVA_AWT_WM_NONREPARENTING 1 \
-          --set _JAVA_OPTIONS -Xmx2g
-      '';
+{ self, inputs, ... }:
+{
+  perSystem =
+    { pkgs, ... }:
+    {
+      packages.bolt = inputs.wrapper-modules.lib.wrapPackage {
+        inherit pkgs;
+        package = pkgs.bolt-launcher;
+        env = {
+          TZ = ":${self.timezone}";
+          _JAVA_AWT_WM_NONREPARENTING = "1";
+          _JAVA_OPTIONS = "-Xmx2g";
+        };
+        runShell = [
+          ''export XRE_PROFILE_PATH="$HOME/.config/mozilla/firefox/$USER"''
+        ];
+      };
     };
-  };
 
-  flake.nixosModules.boltLauncher =
+  flake.nixosModules.bolt =
     {
       options,
       lib,
@@ -25,7 +28,7 @@
       config = lib.mkMerge [
         {
           environment.systemPackages = [
-            self.packages.${pkgs.stdenv.hostPlatform.system}.boltLauncher
+            self.packages.${pkgs.stdenv.hostPlatform.system}.bolt
           ];
         }
 

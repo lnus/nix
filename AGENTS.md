@@ -27,11 +27,12 @@ as a top-level flake-parts module — never wire new files into manual `imports`
 lists. Prefix a file or directory with `_` to disable it.
 
 Layout:
-- `modules/features/` — one wrapped user program per file/dir; exports matching `perSystem.packages.<name>` and `flake.nixosModules.<name>`
-- `modules/attrs/` — compositions of other `flake.nixosModules` with no new binaries
+- `modules/features/` — one user program per file/dir; export `perSystem.packages.<name>` only when wrapping or building a custom package (unwrapped programs just use `pkgs` directly in `flake.nixosModules.<name>`)
+- `modules/attrs/` — domain bundles composing other `flake.nixosModules` plus any small unwrapped utility packages that don't warrant their own feature file
 - `modules/system/` — host-agnostic `flake.nixosModules.*` only (no `perSystem`)
 - `modules/dev/` — repo tooling (`perSystem` only)
 - `modules/hosts/<host>/` — `default.nix`, `configuration.nix`, `hardware.nix`
+- `modules/parts.nix` — `systems` and shared `perSystem` `pkgs` (`allowUnfree = true`)
 - `modules/theme.nix` — shared tokens exposed as `self.theme`
 
 ### Rules
@@ -70,7 +71,7 @@ built-in theme/`themeFile` when one already matches.
 ## Gotchas
 
 - **Flakes only see git-tracked files.** Run `git add` on new files under `modules/` before building/checking.
-- **Wrapped packages ignore the host's `nixpkgs.config`.** Set `allowUnfree`, `cudaSupport`, etc. on the package itself.
+- **Wrapped packages ignore the host's `nixpkgs.config`.** `allowUnfree = true` is configured once in `modules/parts.nix`, but per-package flags like `cudaSupport` must still be set on the package itself.
 - **Package name != binary name.** Check `mainProgram` if a wrapped binary isn't found.
 
 ## Commits

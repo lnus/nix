@@ -1,25 +1,18 @@
+{ self, ... }:
 {
-  self,
-  moduleWithSystem,
-  ...
-}:
-{
-  flake.nixosModules.video = moduleWithSystem (
+  flake.nixosModules.video =
     { pkgs, ... }:
-    let
-      modules = with self.nixosModules; [
+    {
+      imports = with self.nixosModules; [
         obs-studio
         mpv
         yt-dlp
       ];
-    in
-    {
-      imports = modules;
+
       environment.systemPackages = with pkgs; [
         losslesscut
         v4l-utils
         cameractrls-gtk4
       ];
-    }
-  );
+    };
 }

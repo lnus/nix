@@ -35,20 +35,13 @@
         udiskie
         jujutsu
         git
-        mangohud
-        gpu-log
         librepods
-
-        # these lean modules are mostly flat package lists —
-        # worth revisiting as attrs/ or roles/ later
-        ai
-
-        video
-        steam
-        lutris
-        game-jail
         vesktop
-        boltLauncher
+
+        # domain bundles (modules/attrs/)
+        ai
+        video
+        gaming
       ]);
 
       networking.hostName = "miku";
