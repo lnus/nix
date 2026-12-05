@@ -37,6 +37,7 @@
         git
         librepods
         vesktop
+        chatterino
 
         # domain bundles (modules/attrs/)
         ai

@@ -11,6 +11,7 @@
 
       environment.systemPackages = with pkgs; [
         losslesscut
+        streamlink
         v4l-utils
         cameractrls-gtk4
       ];
