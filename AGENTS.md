@@ -78,4 +78,6 @@ built-in theme/`themeFile` when one already matches.
 
 Conventional commits (`feat`, `fix`, `refactor`, `chore`, `docs`), optional scope
 (usually the feature name), concise and lowercase; skip the body when the subject
-says it all.
+says it all. For `flake.lock` bumps, use `flake-bump` (or match the format in
+`modules/features/nushell/scripts/flake-bump.nu`: `chore: bump <inputs>` with
+the `rev → rev  date → date` summary body).
