@@ -97,11 +97,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796942257,
-        "narHash": "sha256-kLmKW71Y4j0v4K5z2EJ86sSHhnGtIXqZG8N064xGNlc=",
+        "lastModified": 1797133146,
+        "narHash": "sha256-FirkyxBJ/O0MPZMVpi0cs2KI64C2gk6upAgJKlGUx80=",
         "ref": "refs/heads/main",
-        "rev": "6d9e096066cb476e73c364450efcb55e8e76cda6",
-        "revCount": 134,
+        "rev": "f8b8e20a7baee1e3819b4d6c8140d11cf619617a",
+        "revCount": 136,
         "type": "git",
         "url": "ssh://git@github.com/lnus/shellac.git"
       },
