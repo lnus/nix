@@ -113,7 +113,7 @@ alias yy = yazi
 alias fg = job unfreeze
 alias lg = lazygit
 
-$env.config.keybindings = [
+$env.config.keybindings = (config default).keybindings ++ [
     {
         event: {cmd: "yy", send: "executehostcommand"}
         keycode: "char_e"
