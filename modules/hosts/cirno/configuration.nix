@@ -20,7 +20,7 @@
         helix
         zed
         niri
-        noctalia-greeter
+        regreet
         shellac
         firefox
         ghostty

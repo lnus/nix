@@ -24,7 +24,7 @@
         helix
         zed
         niri
-        noctalia-greeter
+        regreet
         shellac
         firefox
         ghostty
@@ -75,9 +75,6 @@
           open-on-output = side;
         }
       ];
-
-      # otherwise the greeter mirrors to all outputs and focus lands on the side monitor
-      services.displayManager.noctalia-greeter.settings.output.name = main;
 
       services.pipewire.wireplumber.extraConfig = {
         alsa-disable."monitor.alsa.rules" =
