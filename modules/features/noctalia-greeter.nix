@@ -1,7 +1,6 @@
-{ self, ... }: {
-  # greetd + noctalia-greeter, styled to match the shell (see ./default.nix).
-  # Wallpaper isn't set here: it lives under /home, so it comes over via
-  # the shell's Settings → Security → Noctalia Greeter → Sync / Auto-Sync.
+{ self, ... }:
+{
+  # greetd + noctalia-greeter.
   flake.nixosModules.noctalia-greeter =
     {
       config,

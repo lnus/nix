@@ -25,7 +25,6 @@
         zed
         niri
         noctalia-greeter
-        noctalia
         shellac
         firefox
         ghostty

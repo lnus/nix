@@ -1,7 +1,6 @@
 { self, ... }: {
   flake.nixosModules.theming =
     {
-      options,
       lib,
       pkgs,
       ...
@@ -75,7 +74,7 @@
       '';
 
       # GTK3 can't switch colours by colour scheme, only by theme name: adw-gtk3's
-      # light and dark variants with the palette appended, swapped by the Noctalia hook below
+      # light and dark variants with the palette appended
       gtk3Colors =
         c:
         lib.concatStrings (
@@ -97,57 +96,45 @@
         cat ${pkgs.writeText "light.css" (gtk3Colors self.theme.ui.light)} >> $themes/${gtkTheme.light}/gtk-3.0/gtk.css
         cat ${pkgs.writeText "dark.css" (gtk3Colors self.theme.ui.dark)} >> $themes/${gtkTheme.dark}/gtk-3.0/gtk.css
       '';
-
-      switchGtkTheme = pkgs.writeShellScript "switch-gtk-theme" ''
-        theme=${gtkTheme.dark}
-        [ "$NOCTALIA_THEME_MODE" = light ] && theme=${gtkTheme.light}
-        ${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/gtk-theme "'$theme'"
-      '';
     in
     {
-      config = lib.mkMerge [
-        {
-          environment.systemPackages = with pkgs; [
-            gtk3Theme
-            (colloid-icon-theme.override { colorVariants = [ "purple" ]; })
-            kdePackages.breeze-icons # Inherits=breeze
-            (self.theme.cursor.package pkgs)
-          ];
+      config = {
+        environment.systemPackages = with pkgs; [
+          gtk3Theme
+          (colloid-icon-theme.override { colorVariants = [ "purple" ]; })
+          kdePackages.breeze-icons # Inherits=breeze
+          (self.theme.cursor.package pkgs)
+        ];
 
-          environment.etc = {
-            "xdg/gtk-3.0/settings.ini".text = gtkSettings;
-            "xdg/gtk-4.0/settings.ini".text = gtkSettings;
-          };
+        environment.etc = {
+          "xdg/gtk-3.0/settings.ini".text = gtkSettings;
+          "xdg/gtk-4.0/settings.ini".text = gtkSettings;
+        };
 
-          # libadwaita takes dark mode from this (via the settings portal), not from settings.ini
-          programs.dconf.profiles.user.databases = [
-            {
-              settings."org/gnome/desktop/interface" = {
-                color-scheme = "prefer-dark";
-                gtk-theme = gtkTheme.dark;
-                icon-theme = iconTheme;
-                font-name = "${self.theme.fonts.sans} 10";
-                document-font-name = "${self.theme.fonts.serif} 11";
-                monospace-font-name = "${self.theme.fonts.mono} 10";
-              };
-            }
-          ];
+        # libadwaita takes dark mode from this (via the settings portal), not from settings.ini
+        programs.dconf.profiles.user.databases = [
+          {
+            settings."org/gnome/desktop/interface" = {
+              color-scheme = "prefer-dark";
+              gtk-theme = gtkTheme.dark;
+              icon-theme = iconTheme;
+              font-name = "${self.theme.fonts.sans} 10";
+              document-font-name = "${self.theme.fonts.serif} 11";
+              monospace-font-name = "${self.theme.fonts.mono} 10";
+            };
+          }
+        ];
 
-          systemd.user.tmpfiles.rules = [ "L+ %h/.config/gtk-4.0/gtk.css - - - - ${libadwaitaCss}" ];
+        systemd.user.tmpfiles.rules = [ "L+ %h/.config/gtk-4.0/gtk.css - - - - ${libadwaitaCss}" ];
 
-          # Qt's built-in gtk3 platform theme reads the GTK settings above,
-          # so Qt apps (e.g. obs) follow the same theme and icons
-          environment.sessionVariables.QT_QPA_PLATFORMTHEME = "gtk3";
+        # Qt's built-in gtk3 platform theme reads the GTK settings above,
+        # so Qt apps (e.g. obs) follow the same theme and icons
+        environment.sessionVariables.QT_QPA_PLATFORMTHEME = "gtk3";
 
-          # unwrapped GIO apps (e.g. noctalia) can't read the dconf values above without the schema
-          environment.sessionVariables.XDG_DATA_DIRS = [
-            (pkgs.glib.getSchemaDataDirPath pkgs.gsettings-desktop-schemas)
-          ];
-        }
-
-        (lib.optionalAttrs (options.programs.noctalia ? wrapper) {
-          programs.noctalia.wrapper.settings.hooks.theme_mode_changed = "${switchGtkTheme}";
-        })
-      ];
+        # unwrapped GIO apps can't read the dconf values above without the schema
+        environment.sessionVariables.XDG_DATA_DIRS = [
+          (pkgs.glib.getSchemaDataDirPath pkgs.gsettings-desktop-schemas)
+        ];
+      };
     };
 }
